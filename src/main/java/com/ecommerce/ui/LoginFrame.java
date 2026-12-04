@@ -1,4 +1,3 @@
-
 package com.ecommerce.ui;
 
 import com.ecommerce.service.AdminService;
@@ -9,19 +8,26 @@ import java.sql.SQLException;
 
 public class LoginFrame extends JFrame {
 
+    private final CustomerCatalogFrame customerCatalogFrame;
+
     private JTextField usernameField;
     private JPasswordField passwordField;
-    private JButton loginButton;
 
+    // Used when this screen is launched independently.
     public LoginFrame() {
+        this(null);
+    }
 
-        setTitle("E-Commerce Product Catalog");
-        setSize(450, 390);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null);
+    // Normal application flow: admin login is opened from the customer catalog.
+    public LoginFrame(CustomerCatalogFrame customerCatalogFrame) {
+        this.customerCatalogFrame = customerCatalogFrame;
+
+        setTitle("Administrator Login");
+        setSize(450, 300);
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setLocationRelativeTo(customerCatalogFrame);
         setResizable(false);
 
-        // Main panel
         JPanel panel = new JPanel(new GridBagLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(20, 30, 20, 30));
 
@@ -29,80 +35,46 @@ public class LoginFrame extends JFrame {
         gbc.insets = new Insets(8, 8, 8, 8);
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        // Welcome heading
         JLabel heading = new JLabel(
-                "Welcome",
+                "Administrator Login",
                 SwingConstants.CENTER);
-
-        heading.setFont(new Font("Arial", Font.BOLD, 24));
+        heading.setFont(new Font("Arial", Font.BOLD, 22));
 
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.gridwidth = 2;
         panel.add(heading, gbc);
 
-        // Customer Catalog button
-        JButton customerButton =
-                new JButton("Browse Customer Catalog");
-
-        customerButton.setFont(new Font("Arial", Font.BOLD, 15));
-
-        gbc.gridy = 1;
-        panel.add(customerButton, gbc);
-
-        customerButton.addActionListener(e -> {
-            CustomerCatalogFrame customerFrame =
-                    new CustomerCatalogFrame();
-
-            customerFrame.setVisible(true);
-        });
-
-        // Admin login heading
-        JLabel adminHeading = new JLabel(
-                "Administrator Login",
-                SwingConstants.CENTER);
-
-        adminHeading.setFont(new Font("Arial", Font.BOLD, 18));
-
-        gbc.gridy = 2;
-        panel.add(adminHeading, gbc);
-
-        // Username label
         gbc.gridwidth = 1;
-        gbc.gridy = 3;
+        gbc.gridy = 1;
         gbc.gridx = 0;
         panel.add(new JLabel("Username:"), gbc);
 
-        // Username field
         usernameField = new JTextField(18);
         gbc.gridx = 1;
         panel.add(usernameField, gbc);
 
-        // Password label
-        gbc.gridy = 4;
+        gbc.gridy = 2;
         gbc.gridx = 0;
         panel.add(new JLabel("Password:"), gbc);
 
-        // Password field
         passwordField = new JPasswordField(18);
         gbc.gridx = 1;
         panel.add(passwordField, gbc);
 
-        // Login button
-        loginButton = new JButton("Admin Login");
-
+        JButton loginButton = new JButton("Login");
         gbc.gridx = 0;
-        gbc.gridy = 5;
+        gbc.gridy = 3;
         gbc.gridwidth = 2;
         panel.add(loginButton, gbc);
 
         loginButton.addActionListener(e -> loginAdmin());
+        passwordField.addActionListener(e -> loginAdmin());
 
         add(panel);
     }
 
     private void loginAdmin() {
-
         String username = usernameField.getText().trim();
         String password = new String(passwordField.getPassword());
 
@@ -117,25 +89,18 @@ public class LoginFrame extends JFrame {
 
         try {
             AdminService adminService = new AdminService();
-
             boolean authenticated =
                     adminService.authenticateAdmin(username, password);
 
             if (authenticated) {
+                AdminDashboard dashboard = customerCatalogFrame == null
+                        ? new AdminDashboard()
+                        : new AdminDashboard(customerCatalogFrame);
 
-                JOptionPane.showMessageDialog(
-                        this,
-                        "Login successful!",
-                        "Success",
-                        JOptionPane.INFORMATION_MESSAGE);
-
-                AdminDashboard dashboard = new AdminDashboard();
                 dashboard.setVisible(true);
-
                 dispose();
 
             } else {
-
                 JOptionPane.showMessageDialog(
                         this,
                         "Invalid username or password.",
@@ -144,20 +109,17 @@ public class LoginFrame extends JFrame {
             }
 
         } catch (SQLException ex) {
-
             JOptionPane.showMessageDialog(
                     this,
                     "Database connection error: " + ex.getMessage(),
                     "Error",
                     JOptionPane.ERROR_MESSAGE);
-
         } finally {
             passwordField.setText("");
         }
     }
 
     public static void main(String[] args) {
-
         SwingUtilities.invokeLater(() -> {
             LoginFrame frame = new LoginFrame();
             frame.setVisible(true);

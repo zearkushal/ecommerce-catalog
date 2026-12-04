@@ -42,6 +42,7 @@ public class CustomerCatalogFrame extends JFrame {
 
     // Prevent category refresh from triggering unnecessary product loading
     private boolean updatingCategories = false;
+    private LoginFrame adminLoginFrame;
 
     public CustomerCatalogFrame() {
 
@@ -99,19 +100,21 @@ public class CustomerCatalogFrame extends JFrame {
         // Refresh button
         JButton refreshButton = new JButton("Refresh Catalog");
 
-        refreshButton.addActionListener(e -> {
-            currentPage = 1;
-            loadCategories();
-            loadProducts();
-        });
+        refreshButton.addActionListener(e -> refreshCatalog());
 
         // Admin login button
         JButton adminLoginButton = new JButton("Admin Login");
 
         adminLoginButton.addActionListener(e -> {
-            LoginFrame loginFrame = new LoginFrame();
-            loginFrame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-            loginFrame.setVisible(true);
+            // Reuse the login window if it is already open.
+            if (adminLoginFrame == null || !adminLoginFrame.isDisplayable()) {
+                adminLoginFrame = new LoginFrame(this);
+            }
+
+            adminLoginFrame.setVisible(true);
+            adminLoginFrame.setState(JFrame.NORMAL);
+            adminLoginFrame.toFront();
+            adminLoginFrame.requestFocus();
         });
 
         // Toolbar right section
@@ -196,6 +199,13 @@ public class CustomerCatalogFrame extends JFrame {
     }
 
     // Load or refresh categories
+    // Reload categories and products after admin-side changes.
+    public void refreshCatalog() {
+        currentPage = 1;
+        loadCategories();
+        loadProducts();
+    }
+
     private void loadCategories() {
 
         String previousSelection =
